@@ -5,11 +5,18 @@ let allPosts = [];
 let shownPosts = [];
 let loading = false;
 let currentPost = null;
+let selectedCategory = "";
 const $ = (id) => document.getElementById(id);
 
 function cleanText(html) {
   const doc = new DOMParser().parseFromString(html || "", "text/html");
   return (doc.body.textContent || "").replace(/\s+/g, " ").trim();
+}
+function displayCategory(term) {
+  const clean = (term || "").trim();
+  if (!clean || clean.toLocaleUpperCase("it") === "LABORATORI") return "";
+  if (clean.toLocaleUpperCase("it") === "POSTER") return "POSTERI";
+  return clean;
 }
 function parsePost(entry) {
   const html = entry.content?.$t || entry.summary?.$t || "";
@@ -26,7 +33,10 @@ function parsePost(entry) {
   const published = entry.published?.$t || "";
   const url = entry.link?.find(l => l.rel === "alternate")?.href || BLOG;
   const text = cleanText(html);
-  return { id: entry.id?.$t || url, title, published, url, images: [...new Set(images)], pdf, text };
+  const categories = [...new Set((entry.category || [])
+    .map(item => displayCategory(item.term))
+    .filter(Boolean))];
+  return { id: entry.id?.$t || url, title, published, url, images: [...new Set(images)], pdf, text, categories };
 }
 function dateLabel(value) {
   if (!value) return "";
@@ -55,8 +65,10 @@ async function loadPosts(append = false) {
     const entries = data.feed?.entry || [];
     const posts = entries.map(parsePost);
     allPosts = append ? [...allPosts, ...posts] : posts;
+    allPosts.sort((a,b) => new Date(b.published).getTime() - new Date(a.published).getTime());
     startIndex += entries.length;
     $("moreButton").hidden = entries.length < PAGE_SIZE;
+    renderCategories();
     renderGrid();
     $("status").hidden = allPosts.length > 0;
     if (!allPosts.length) $("status").textContent = "Non ho trovato pubblicazioni nel feed. Verifica che il blog sia pubblico.";
@@ -65,19 +77,53 @@ async function loadPosts(append = false) {
     $("status").hidden = false;
   } finally { loading = false; }
 }
+function getCategories() {
+  const values = new Set();
+  allPosts.forEach(post => post.categories.forEach(category => values.add(category)));
+  const preferred = ["POSTERI", "OTTORE", "FINESTRE", "JUKEBOX"];
+  const first = preferred.filter(name => values.has(name));
+  const rest = [...values].filter(name => !preferred.includes(name)).sort((a,b) => a.localeCompare(b, "it"));
+  return [...first, ...rest];
+}
+function renderCategories() {
+  const list = $("categoryList");
+  list.replaceChildren();
+  const categories = getCategories();
+  const addButton = (label, value) => {
+    const button = document.createElement("button");
+    button.className = "category-button";
+    button.type = "button";
+    button.textContent = label;
+    button.setAttribute("aria-pressed", String(selectedCategory === value));
+    button.addEventListener("click", () => {
+      selectedCategory = value;
+      renderCategories();
+      renderGrid();
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+    list.append(button);
+  };
+  addButton("Tutte", "");
+  categories.forEach(category => addButton(category, category));
+}
 function renderGrid() {
   const query = $("searchInput").value.trim().toLocaleLowerCase("it");
-  shownPosts = allPosts.filter(p => p.title.toLocaleLowerCase("it").includes(query) || p.text.toLocaleLowerCase("it").includes(query));
-  $("resultCount").textContent = `${shownPosts.length} storie caricate`;
+  shownPosts = allPosts.filter(p => {
+    const matchesText = p.title.toLocaleLowerCase("it").includes(query) || p.text.toLocaleLowerCase("it").includes(query);
+    const matchesCategory = !selectedCategory || p.categories.includes(selectedCategory);
+    return matchesText && matchesCategory;
+  });
+  $("archiveTitle").textContent = selectedCategory || "Archivio";
+  $("resultCount").textContent = `${shownPosts.length} storie`;
   const grid = $("comicGrid");
   grid.replaceChildren();
   if (!shownPosts.length) {
     const empty = document.createElement("p"); empty.className = "empty";
-    empty.textContent = query ? "Nessuna storia corrisponde alla ricerca." : "Non ci sono ancora storie da mostrare.";
+    empty.textContent = query || selectedCategory ? "Nessuna storia corrisponde alla selezione." : "Non ci sono ancora storie da mostrare.";
     grid.append(empty); return;
   }
   shownPosts.forEach(post => {
-    const card = document.createElement("button"); card.className = "comic-card";
+    const card = document.createElement("button"); card.className = "comic-card"; card.type = "button";
     const img = document.createElement("img");
     if (post.images[0]) { img.src = post.images[0]; img.alt = `Copertina di ${post.title}`; img.loading = "lazy"; }
     else { img.alt = "Copertina non disponibile"; img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 400'%3E%3Crect width='300' height='400' fill='%23e99bd7'/%3E%3Ctext x='150' y='205' text-anchor='middle' font-family='serif' font-size='24' fill='%2326343a'%3EGiornaletti%3C/text%3E%3C/svg%3E"; }
@@ -102,8 +148,7 @@ function openReader(post) {
     root.append(intro);
   }
   const pages = document.createElement("div"); pages.className = "reader-pages";
-  // Per convenzione, la prima immagine del post è la copertina:
-  // appare nell'archivio e viene esclusa dalla sequenza di lettura.
+  // La prima immagine resta la copertina nell'archivio ed è esclusa dalla lettura.
   post.images.slice(1).forEach((src, index) => {
     const img = document.createElement("img"); img.src = src; img.alt = `${post.title}, tavola ${index + 1}`; img.loading = index < 2 ? "eager" : "lazy";
     pages.append(img);
@@ -122,13 +167,15 @@ function showHome() {
   window.scrollTo({top:0,behavior:"instant"});
 }
 $("searchInput").addEventListener("input", renderGrid);
-$("refreshButton").addEventListener("click", () => { startIndex = 1; loadPosts(false); });
+$("refreshButton").addEventListener("click", () => {
+  startIndex = 1; selectedCategory = ""; $("searchInput").value = ""; loadPosts(false);
+});
 $("moreButton").addEventListener("click", () => loadPosts(true));
 $("backButton").addEventListener("click", showHome);
 $("notifyButton").addEventListener("click", async () => {
   if (!("Notification" in window)) { alert("Le notifiche non sono supportate da questo browser."); return; }
   const result = await Notification.requestPermission();
-  alert(result === "granted" ? "Permesso alle notifiche attivato. In questa prima versione gli avvisi funzionano mentre l'app è aperta; le notifiche automatiche anche a app chiusa richiederanno un servizio push." : "Permesso alle notifiche non concesso.");
+  alert(result === "granted" ? "Permesso alle notifiche attivato. In questa versione gli avvisi automatici anche a app chiusa richiederanno un servizio push." : "Permesso alle notifiche non concesso.");
 });
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));

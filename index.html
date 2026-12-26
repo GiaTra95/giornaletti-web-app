@@ -3,25 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#26343a">
+  <meta name="theme-color" content="#607f89">
   <meta name="description" content="Leggi i fumetti di Giornaletti Web.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./style.css">
   <title>Giornaletti Web</title>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="./" aria-label="Giornaletti Web, home">GIORNALETTI</a>
-    <button id="notifyButton" class="icon-button" aria-label="Attiva notifiche" title="Attiva notifiche">♧</button>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Giornaletti Web, home">
+      <img src="./logo-giornaletti.png" alt="Giornaletti – Fumetti digitali">
+    </a>
+    <button id="notifyButton" class="notify-button" aria-label="Attiva notifiche" title="Attiva notifiche">♧</button>
   </header>
+
+  <nav id="categoryNav" class="category-nav" aria-label="Categorie dei fumetti">
+    <div id="categoryList" class="category-list"></div>
+  </nav>
 
   <main>
     <section id="homeView" class="view">
-      <div class="intro">
-        <p class="eyebrow">LA FUMETTERIA DIGITALE</p>
-        <h1>Le tue storie,<br>sempre con te.</h1>
-        <p>Le pubblicazioni di Giornaletti Web, raccolte in un unico posto.</p>
-      </div>
       <div class="toolbar">
         <label class="search-wrap">
           <span aria-hidden="true">⌕</span>
@@ -30,7 +31,7 @@
         <button id="refreshButton" class="secondary-button">Aggiorna</button>
       </div>
       <div class="section-heading">
-        <h2>Archivio</h2>
+        <h1 id="archiveTitle">Archivio</h1>
         <span id="resultCount" class="muted"></span>
       </div>
       <p id="status" class="status">Caricamento delle storie…</p>
