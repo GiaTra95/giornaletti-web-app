@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#26343a">
+  <meta name="description" content="Leggi i fumetti di Giornaletti Web.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <title>Giornaletti Web</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Giornaletti Web, home">GIORNALETTI</a>
+    <button id="notifyButton" class="icon-button" aria-label="Attiva notifiche" title="Attiva notifiche">♧</button>
+  </header>
+
+  <main>
+    <section id="homeView" class="view">
+      <div class="intro">
+        <p class="eyebrow">LA FUMETTERIA DIGITALE</p>
+        <h1>Le tue storie,<br>sempre con te.</h1>
+        <p>Le pubblicazioni di Giornaletti Web, raccolte in un unico posto.</p>
+      </div>
+      <div class="toolbar">
+        <label class="search-wrap">
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" placeholder="Cerca un fumetto…" autocomplete="off">
+        </label>
+        <button id="refreshButton" class="secondary-button">Aggiorna</button>
+      </div>
+      <div class="section-heading">
+        <h2>Archivio</h2>
+        <span id="resultCount" class="muted"></span>
+      </div>
+      <p id="status" class="status">Caricamento delle storie…</p>
+      <div id="comicGrid" class="comic-grid" aria-live="polite"></div>
+      <button id="moreButton" class="secondary-button more-button" hidden>Carica altre storie</button>
+    </section>
+
+    <section id="readerView" class="view" hidden>
+      <button id="backButton" class="back-button">← Torna all'archivio</button>
+      <article id="readerContent"></article>
+    </section>
+  </main>
+
+  <footer>
+    <p>Giornaletti Web · I fumetti restano pubblicati sul blog originale.</p>
+    <a href="https://giornalettiweb.blogspot.com/" target="_blank" rel="noopener">Visita il blog</a>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

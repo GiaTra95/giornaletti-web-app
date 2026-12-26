@@ -1,0 +1,55 @@
+:root {
+  color-scheme: dark;
+  --bg: #26343a;
+  --panel: #304148;
+  --panel-2: #1f2b30;
+  --text: #f5f2ee;
+  --muted: #bac5c8;
+  --accent: #e99bd7;
+  --line: rgba(255,255,255,.13);
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+body { margin: 0; color: var(--text); background: var(--bg); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+button, input { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+.topbar { position: sticky; top: 0; z-index: 5; display:flex; align-items:center; justify-content:space-between; padding: max(14px, env(safe-area-inset-top)) 20px 14px; background: rgba(31,43,48,.96); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
+.brand { color: var(--text); text-decoration:none; font-family: Georgia, serif; font-weight: 800; font-size: clamp(1.45rem, 5vw, 2rem); letter-spacing: -.04em; }
+.icon-button { border:0; color:var(--accent); background:transparent; font-size:1.6rem; padding:6px 10px; }
+main { width:min(100%, 1050px); margin:auto; min-height:70vh; padding: 22px 16px 50px; }
+.intro { padding: 26px 8px 20px; }
+.eyebrow { color:var(--accent); font-size:.72rem; font-weight:800; letter-spacing:.16em; }
+h1 { margin:.25rem 0 .65rem; font: 700 clamp(2.2rem, 8vw, 4rem)/.98 Georgia, serif; }
+.intro p:last-child { color:var(--muted); max-width:38rem; line-height:1.55; }
+.toolbar { display:flex; gap:10px; margin:18px 0 30px; }
+.search-wrap { flex:1; display:flex; align-items:center; gap:8px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:0 12px; min-width:0; }
+.search-wrap span { color:var(--accent); font-size:1.6rem; }
+.search-wrap input { width:100%; min-width:0; color:var(--text); background:transparent; border:0; outline:0; padding:13px 0; }
+.secondary-button { border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--text); padding:11px 14px; cursor:pointer; }
+.secondary-button:active, .icon-button:active { opacity:.7; }
+.section-heading { display:flex; align-items:baseline; justify-content:space-between; }
+h2 { font:700 1.65rem Georgia,serif; margin:0 0 12px; }
+.muted, .status { color:var(--muted); font-size:.9rem; }
+.status { padding:8px; }
+.comic-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.comic-card { display:block; min-width:0; padding:0; overflow:hidden; border:1px solid var(--line); border-radius:14px; color:inherit; background:var(--panel); text-align:left; cursor:pointer; }
+.comic-card img { display:block; width:100%; aspect-ratio:3/4; object-fit:contain; background:#fff; }
+.comic-card .card-copy { padding:12px; }
+.comic-card h3 { margin:0 0 5px; font:700 1.1rem Georgia,serif; }
+.comic-card time { color:var(--muted); font-size:.78rem; }
+.more-button { display:block; margin:24px auto 0; }
+.back-button { border:0; padding:8px 0 18px; color:var(--accent); background:transparent; cursor:pointer; }
+.reader-title { font:700 clamp(2rem,7vw,3rem) Georgia,serif; margin:6px 0; text-align:center; }
+.reader-date { color:var(--muted); text-align:center; margin:0 0 22px; font-size:.9rem; }
+.reader-intro { color:var(--muted); line-height:1.6; max-width:48rem; margin:0 auto 22px; }
+.reader-pages { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.reader-pages img { display:block; width:auto; max-width:100%; height:auto; object-fit:contain; background:#fff; }
+.cover-large { display:block; width:min(68%, 420px); max-height:65vh; object-fit:contain; margin:0 auto 28px; background:#fff; }
+.pdf-area { margin:30px auto 0; padding:18px; max-width:48rem; background:var(--panel-2); border:1px solid var(--line); border-radius:14px; }
+.pdf-link { display:inline-block; margin-top:10px; padding:11px 15px; color:#1e2427; background:var(--accent); border-radius:10px; font-weight:700; text-decoration:none; }
+.empty { grid-column:1/-1; padding:24px; border:1px dashed var(--line); border-radius:12px; color:var(--muted); }
+footer { border-top:1px solid var(--line); padding:22px 16px max(22px,env(safe-area-inset-bottom)); text-align:center; color:var(--muted); font-size:.82rem; }
+footer a { color:var(--accent); }
+[hidden] { display:none !important; }
+@media (min-width:700px) { .comic-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px; } main { padding-top:34px; } }
+@media (max-width:380px) { .comic-grid { gap:10px; } .comic-card .card-copy { padding:9px; } }
